@@ -276,6 +276,7 @@ button.on{outline:2px solid var(--gold)}
 .card .fac{right:auto;left:2px;bottom:16px}
 .card .str{bottom:36px}
 .fx-imp{inset:10%;border-radius:50%;border:5px solid #fff;box-shadow:0 0 22px 6px #ffd24a,inset 0 0 18px #ffd24a;background:radial-gradient(circle,#fff8 0,transparent 55%)}
+#ultv{position:fixed;inset:0;z-index:99990;background:#000;animation:cIn .12s forwards}#ultv video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#ultv span{position:absolute;right:12px;top:calc(env(safe-area-inset-top,0px) + 12px);font-size:12px;color:#fffc;background:#0008;padding:4px 10px;border-radius:12px;z-index:1}#ultv.out{animation:cOut .2s forwards}body.auto #ultv{display:none!important}.s-line.s-lbs{height:16px;background:linear-gradient(90deg,#c040ff00,#e9a8ff,#fff);box-shadow:0 0 22px 8px #b040ffcc}
 #cine{position:fixed;inset:0;z-index:70;pointer-events:none;overflow:hidden;animation:cIn .12s forwards}
 @keyframes cIn{from{opacity:0}to{opacity:1}}
 #cine.out{animation:cOut .2s forwards}
@@ -1792,7 +1793,7 @@ lubu:{tal:'atk',tn:'飛將',ex:['戰魔','隊友行動時 50% 機率獲得 1 層
  allyAct(u){if(!hasSk(u,'ex')||(u.X.zm||0)>=10||!chance(u,.5+(bondOn(u,'lj')?.2:0)))return;u.X.zm=(u.X.zm||0)+1;u.X.zmDb=(u.X.zm)*.015;LBL(u,'戰魔×'+u.X.zm,'fx-a');
   if(u.X.zm>=10){if(has(u,'zt')){if(!u.X.zh){u.X.zh=1;heal(u,u,u.mhp*.2,{nob:1})}}else lbEnter(u)}},
  lowHp(u){if(!hasSk(u,'ps')||u.X.zl||u.hp>=u.mhp*.3)return;u.X.zl=1;Object.keys(u.ST).forEach(k=>{if(STD[k]&&STD[k].neg)delete u.ST[k]});heal(u,u,u.mhp*.25*otK(u),{nob:1});lbEnter(u)},
- async ult(u,X){const zm=has(u,'zt');await SPA.lubu(X.mine);await ultHit(u,X,{m:4.5,share:1,cap:1.9*(zm?1.3:1),each:async t=>{if(t.hp<=0)return;if(t.hp>t.mhp*.5)await hit(u,t,0,{fix:atkOf(u)*.3*rgK(u),fx:'fx-f',noTrig:1});
+ async ult(u,X){const zm=has(u,'zt');await SPA.lubu(X.mine,u);await ultHit(u,X,{m:4.5,share:1,cap:1.9*(zm?1.3:1),each:async t=>{if(t.hp<=0)return;if(t.hp>t.mhp*.5)await hit(u,t,0,{fix:atkOf(u)*.3*rgK(u),fx:'fx-f',noTrig:1});
   if(Math.random()<(zm?.45:.25))mgAdd(t,u,1);if(zm&&Math.random()<.25)addSt(t,'nr',{t:3},u)}})}},
 zhangchunhua:{tal:'atk',tn:'冷月',ex:['月華標記','標記敵方攻擊最高者；放怒氣技能時對被標記者追加 25% 傷害，擊殺被標記者時 50% 機率【禁復活】。'],ps:['傷','每次行動後，對最後打到的敵人追加（5%＋負面數×1.5%）最大生命的固定傷害（上限攻擊 70%）。'],rg:['冷月斷魂','刺殺生命百分比最低的敵人（攻擊 260%），目標每少 10% 生命傷害 +5%（最多 +25%）、每個負面效果 +5%（最多 +20%）；之後【隱匿】2 回合。'],
  mark(u){if(!hasSk(u,'ex'))return;if(u.X.mk&&u.X.mk.hp>0)return;const t=byHiAtk(vis(foeA(u)))[0];if(t){u.X.mk=t;LBL(t,'月華標記');fxAt(cellOf(t),'s-cres','☽',600)}},
@@ -2264,7 +2265,7 @@ async function act(u,mine,basic,o){o=o||{};const ec=mine?en:pl,es=mine?'e':'p',a
  if(has(u,'tf')&&u.ST.tf.s&&u.ST.tf.s.hp>0){const t=u.ST.tf.s;delSt(u,'tf');CUR=u;CSK=false;c.classList.add('act');LBL(u,'被嘲諷');await jump(c,cellOf(t),true,false,mine);await hit(u,t,TRC.basic,{fx:'fx-s',kind:'ba'});addRage(u,50);await sleep(200);c.style.transform='';c.classList.remove('act');return}
  const sil=has(u,'sl');if(sil)delSt(u,'sl');
  const useSk=!basic&&u.rage>=100&&!sil;CUR=u;CSK=useSk;c.classList.add('act');
- if(useSk&&BLOG)BLOG.ult=(BLOG.ult||[0,0]),BLOG.ult[mine?0:1]++;if(sil&&BLOG){BLOG.sil=BLOG.sil||[0,0];BLOG.sil[mine?0:1]++}if(useSk){u.rage-=100;upd(u,c);if(ANIM==='full')await cine(u,mine);else banner(`${u.n}・${u.sk}`);sfx(u.pat==='heal'?'heal':u.pat);heroSay(u);
+ if(useSk&&BLOG)BLOG.ult=(BLOG.ult||[0,0]),BLOG.ult[mine?0:1]++;if(sil&&BLOG){BLOG.sil=BLOG.sil||[0,0];BLOG.sil[mine?0:1]++}if(useSk){u.rage-=100;upd(u,c);if(ANIM==='full'){if(!await ultVid(u,mine))await cine(u,mine)}else banner(`${u.n}・${u.sk}`);sfx(u.pat==='heal'?'heal':u.pat);heroSay(u);
   if(sk(u).ult)await sk(u).ult(u,X);else await ultHit(u,X,{m:1.2});if(sk(u).afterUlt)await sk(u).afterUlt(u,X);for(const e of alive(ec))if(sk(e).foeUlt)sk(e).foeUlt(e,u);u.X.r.qnD=1}
  else{sfx('single');await basicAtk(u,X);if(!basic&&!o.extra)addRage(u,50)}
  c.classList.remove('act');upd(u,c);
@@ -2774,8 +2775,9 @@ function navDots2(){const d=(id,on)=>{const e=$(id);if(e){if(on)e.setAttribute('
 var DEFART={};let UGC_ALL={},UGC_NEW={},UGC_TOP={},UGV={kind:'hero',ref:null,list:[],msg:'',busy:false,prev:null};
 const ugcUrl=p=>`${SB_URL}/storage/v1/object/public/ugc/${p}`;
 const ugcKey=(k,r)=>k+':'+r;
+const OFFART={'hero:lubu':'art/top/hero__lubu2.jpg'};
 function ugcRecalc(){UGC_SEL={};const pick=S.ugc||{};const ids=[...H.map(h=>['hero',h.id]),...(typeof BEA!=='undefined'?BEA.map(b=>['bea',b.id]):[])];
- for(const[k,id]of ids){const v=pick[ugcKey(k,id)];if(v==='ink')continue;if(v){UGC_SEL[id]=v;continue}const t=UGC_TOP[ugcKey(k,id)]||(typeof DEFART!=='undefined'&&DEFART[ugcKey(k,id)]);if(t)UGC_SEL[id]=t}if(typeof cityImgs==='function')try{cityImgs()}catch(e){}}
+ for(const[k,id]of ids){const v=pick[ugcKey(k,id)];if(v==='ink')continue;if(v){UGC_SEL[id]=v;continue}const t=OFFART[ugcKey(k,id)]||UGC_TOP[ugcKey(k,id)]||(typeof DEFART!=='undefined'&&DEFART[ugcKey(k,id)]);if(t)UGC_SEL[id]=t}if(typeof cityImgs==='function')try{cityImgs()}catch(e){}}
 const ugcIsNew=(kind,ref)=>{const k=ugcKey(kind,ref),t=UGC_NEW[k]||0;return t>Math.max(S.ugcBase||Date.now(),(S.ugcSeen||{})[k]||0)};
 async function ugcLoadTop(){if(!SB)return;try{const{data}=await SB.from('ugc_art').select('kind,ref,path,likes,owner,created_at').in('kind',['hero','bea','eq','scene','qm','voice']).order('likes',{ascending:false}).order('created_at',{ascending:false}).limit(3000);
  const T={},N={},A={};(data||[]).forEach(r=>{const k=ugcKey(r.kind,r.ref);if(!T[k])T[k]=ugcUrl(r.path);(A[k]=A[k]||[]).push(ugcUrl(r.path));if(!(ME&&r.owner===ME.id)){const t=Date.parse(r.created_at)||0;if(!N[k]||t>N[k])N[k]=t}});UGC_TOP=T;UGC_NEW=N;UGC_ALL=A;ugcApplyScenes();if(!S.ugcBase){S.ugcBase=Date.now();saveS()}ugcRecalc();if(!busy)render()}catch(e){}}
@@ -2841,6 +2843,16 @@ function fxLine(a,b,cls,dur){if(!a||!b||!SPX())return;const p=sfxRel(a),q=sfxRel
 function fxFly(a,b,cls,html,dur){if(!a||!b||!SPX())return Promise.resolve();const p=sfxRel(a),q=sfxRel(b),d=document.createElement('div');d.className='sfx '+cls;d.style.left=p.x+'px';d.style.top=p.y+'px';d.style.setProperty('--w',p.w+'px');d.style.setProperty('--h',p.h+'px');d.innerHTML=html;$('board').appendChild(d);
  const an=d.animate([{transform:'translate(-50%,-50%) scale(.6)',opacity:0},{transform:`translate(calc(-50% + ${(q.x-p.x)/2}px),calc(-50% + ${(q.y-p.y)/2-40}px)) scale(1.2)`,opacity:1},{transform:`translate(calc(-50% + ${q.x-p.x}px),calc(-50% + ${q.y-p.y}px)) scale(.9)`,opacity:0}],{duration:(dur||600)/BSPD,easing:'ease-in-out'});return an.finished.then(()=>d.remove(),()=>d.remove())}
 const spw=ms=>SPX()?sleep(ms):Promise.resolve();
+/* 放招影片 */
+const ULTV={lubu:'fx/lubu_ult.mp4?v=1'},ULTC={};let ULTON=(()=>{try{return localStorage.getItem('sgUltV')!=='0'}catch(e){return true}})();
+function ultPre(){if(!ULTON)return;for(const k in ULTV){if(ULTC[k])continue;const v=document.createElement('video');v.preload='auto';v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');v.src=ULTV[k];try{v.load()}catch(e){}ULTC[k]=v}}
+setTimeout(ultPre,4000);
+let ULTBUSY=0;function ultVid(u,mine){const src=ULTV[u&&u.id];if(!src||ULTBUSY||!ULTON||SKIP||AUTOC||ANIM!=='full'||document.body.classList.contains('auto'))return Promise.resolve(false);
+ ULTBUSY=1;return new Promise(res=>{ultPre();const v=ULTC[u.id];const d=document.createElement('div');d.id='ultv';d.innerHTML='<span>點一下略過</span>';d.insertBefore(v,d.firstChild);let done=0,tm=0;
+  const end=ok=>{if(done)return;done=1;ULTBUSY=0;clearTimeout(tm);v.onended=v.onerror=null;try{v.pause()}catch(e){}d.classList.add('out');setTimeout(()=>{d.remove();try{v.currentTime=0}catch(e){}},200);res(ok)};
+  v.onended=()=>end(true);v.onerror=()=>end(false);d.onclick=()=>end(true);tm=setTimeout(()=>end(true),9000);
+  try{v.currentTime=0}catch(e){}v.muted=!!MUTE;v.playbackRate=BSPD>=3?2:BSPD>=2?1.5:1;document.body.appendChild(d);
+  const p=v.play();if(p&&p.catch)p.catch(()=>{v.muted=true;v.play().catch(()=>end(false))})})}
 /* 各神將 */
 const SPA={
  guan:async(c,t)=>{fxAt(c,'s-dragon','🐉',900);await spw(320);fxAt(cellOf(t),'s-arc','',600);fxAt(cellOf(t),'s-crack','',700,0,10);await spw(200)},
@@ -2853,7 +2865,7 @@ const SPA={
  moon:t=>fxAt(cellOf(t),'s-moon','☾',900),
  huatuo:async(c,mine,al)=>{fxGrid(mine?'gp':'ge','s-herb','',1000);al.forEach(a=>fxAt(cellOf(a),'s-leaf','🌿🍃🌿',900));await spw(250)},
  revive:x=>fxAt(cellOf(x),'s-gold','✨',1000),
- lubu:async(mine)=>{const g=mine?'ge':'gp';fxDark(1100);fxGrid(g,'s-rift','',900,-20);await spw(250);fxGrid(g,'s-hal','🔱',700);await spw(420);fxGrid(g,'s-wave','',700);const bd=$('board');bd.classList.remove('shake');void bd.offsetWidth;bd.classList.add('shake')},
+ lubu:async(mine,u)=>{const g=mine?'ge':'gp';fxDark(1100);if(u&&cellOf(u))fxLine(cellOf(u),$(g),'s-lbs',480);fxGrid(g,'s-rift','',900,-20);await spw(250);fxGrid(g,'s-hal','🔱',700);await spw(420);fxGrid(g,'s-wave','',700);const bd=$('board');bd.classList.remove('shake');void bd.offsetWidth;bd.classList.add('shake')},
  lubuRage:c=>fxAt(c,'s-wave','',700),
  zhangchunhua:async(c,t)=>{fxAt(cellOf(t),'s-cres','☽',600);await spw(150)},
  zhangjiao:async(mine,ec)=>{if(!SPX())return;const g=mine?'ge':'gp';fxDark(1300);fxGrid(g,'s-sky','☁️☁️☁️☁️',1300,-1*($(g).getBoundingClientRect().height*.4));await sleep(200);
@@ -4583,11 +4595,11 @@ function cityHide(){document.body.classList.remove('city');cshClose();if(typeof 
 const CMENU={
  hero:{t:'🎖 武將',it:[['👥','武將列表','培養、升星、技能、裝備','bHeroes'],['🀄','布陣','編排預設陣容','bForm'],['📖','豪傑書','共用等級與裝備','sHJ'],['🧩','碎片','合成武將','sFrag'],['📜','奇謀','戰前謀略','mQM'],['🌸','後宮','紅顏加成','mHarem']]},
  war:{t:'⚔️ 征戰',it:[['▦','布陣','編排陣容・一鍵上陣','bForm'],['🗼','試煉塔','經驗塔・裝備塔・金幣塔','w_tower'],['🏟️','競技場','挑戰真人玩家陣容','w_arena'],['👥','好友切磋','挑戰好友的防守陣容','w_friend']]},
- set:{t:'⚙️ 設定',it:[['👤','主公資料','改名、陣營、頭像','s_lord'],['🔊','音效','','s_snd'],['🎬','戰鬥動畫','','s_anim'],['☁️','雲端存檔','登入帳號、換手機不怕','s_acc'],...(isAdm()||S.test?[['🧪','測試模式（管理員）','','s_test']]:[]),['🗑','清除存檔','重置全部進度','s_wipe']]}};
+ set:{t:'⚙️ 設定',it:[['👤','主公資料','改名、陣營、頭像','s_lord'],['🔊','音效','','s_snd'],['🎬','戰鬥動畫','','s_anim'],['🎞','放招影片','','s_ultv'],['☁️','雲端存檔','登入帳號、換手機不怕','s_acc'],...(isAdm()||S.test?[['🧪','測試模式（管理員）','','s_test']]:[]),['🗑','清除存檔','重置全部進度','s_wipe']]}};
 function cshOpen(k){CSH=k;renderCsh();$('csh').classList.add('on')}
 function cshClose(){CSH=null;const e=$('csh');if(e)e.classList.remove('on')}
 function renderCsh(){const M=CMENU[CSH];if(!M)return;const D=cityDots(),dot=a=>({bHeroes:D.hero,sFrag:has2('sFrag'),mHarem:D.hg,w_tower:D.war}[a]);
- const sub=a=>a==='s_snd'?(MUTE?'目前：關閉':'目前：開啟'):a==='s_anim'?ANL[ANIM][1].replace('動畫：','目前：'):a==='s_test'?(S.test?'目前：開':'目前：關'):a==='s_acc'?(ME?'已登入：'+esc(ME.email||''):'未登入'):'';
+ const sub=a=>a==='s_snd'?(MUTE?'目前：關閉':'目前：開啟'):a==='s_anim'?ANL[ANIM][1].replace('動畫：','目前：'):a==='s_ultv'?(ULTON?'目前：開啟':'目前：關閉'):a==='s_test'?(S.test?'目前：開':'目前：關'):a==='s_acc'?(ME?'已登入：'+esc(ME.email||''):'未登入'):'';
  $('cshB').innerHTML=`<div class="cshh"><button class="cshx" data-c="x">←</button><b>${M.t}</b></div><div class="cshg">${M.it.map(([ic,n,d,a])=>`<button class="cshi" data-c="${a}"${dot(a)?' data-dot':''}><i>${ic}</i><b>${n}</b><small>${sub(a)||d}</small></button>`).join('')}</div>${CSH==='set'?`<p class="cshv">墨戰三國　版本 ${CVER}</p>`:''}`}
 const has2=id=>{const e=$(id);return !!(e&&e.hasAttribute('data-dot'))};
 let CWIPE=0;
@@ -4599,6 +4611,7 @@ function cityAct(a){
  if(a==='s_lord'){openLord();return}
  if(a==='s_snd'){$('snd').click();renderCsh();return}
  if(a==='s_anim'){$('anim').click();renderCsh();return}
+ if(a==='s_ultv'){ultTog();renderCsh();return}
  if(a==='s_acc'){arenaOpen();return}
  if(a==='s_test'){$('bTest').click();renderCsh();cityUpd();return}
  if(a==='s_wipe'){if(!CWIPE){CWIPE=1;toast('再按一次「清除存檔」確認（會刪除全部進度）');setTimeout(()=>CWIPE=0,4000);return}$('bWipe').click();$('bWipe').click();return}
@@ -4617,7 +4630,7 @@ function cityBind(){
  setInterval(()=>{if(document.body.classList.contains('city'))cityUpd()},3000);setInterval(()=>{if(ME&&!busy){profSync().then(frLoad)}},300000);
  document.addEventListener('click',e=>{if(document.body.classList.contains('city')&&e.target.closest('.ov'))setTimeout(()=>{if(document.body.classList.contains('city'))cityUpd()},50)},true)}
 function cityIcons(){const M={dt:'task',idle:'idle',friend:'friend',rank:'rank',home:'home',hero:'hero',bag:'bag',set:'set',shop:'shop',ver:'ver',ugh:'ugh'};document.querySelectorAll('#city [data-c]>i').forEach(i=>{const k=M[i.parentNode.dataset.c];if(k&&ICO[k]){i.innerHTML=ICO[k];i.classList.add('ii')}})}
-const CVER='20261103e';
+const CVER='20261209a';
 function cityInit(){$('cBlds').innerHTML=CITYB.filter(b=>!b.hide).map(b=>`<button class="ccir" id="cb_${b.k}" data-c="b_${b.k}"><i class="ccim"></i><span class="ctl">${b.n}</span></button>`).join('');{const c=$('city');if(c&&!c.querySelector('.pgdots')){const d=document.createElement('div');d.className='pgdots';d.innerHTML='<i class="on"></i><i></i>';c.appendChild(d)}}
  if(S.pref&&S.pref.cfold){document.body.classList.add('cfold');$('cFold').textContent='☰'}try{FAME=JSON.parse(localStorage.getItem('sgFame')||'null')}catch(e){}fameDraw();cityImgs();cityBind();{let n=0;const go=()=>{cityLayout();const so=document.querySelector('.csoc');if((so&&so.offsetHeight)||n++>30)$('cBlds').classList.add('rdy');else requestAnimationFrame(go)};go()}try{document.fonts.ready.then(()=>cityLayout())}catch(e){}
  let wasC=document.body.classList.contains('city');new MutationObserver(()=>{const c=document.body.classList.contains('city');if(c&&!wasC){const B=$('cBlds');B.classList.remove('rdy');requestAnimationFrame(()=>{cityLayout();requestAnimationFrame(()=>B.classList.add('rdy'))})}wasC=c}).observe(document.body,{attributes:true,attributeFilter:['class']});
@@ -4871,6 +4884,7 @@ function recBind(){$('rcBody').onchange=e=>{const t=e.target;if(t.dataset.tq){co
 
 /* ===================== 更新公告、新手指南、個人中心 ===================== */
 const CHANGES=[
+ {v:'20261209a',d:'12/09',t:['呂布換上新卡圖','呂布放大招時播放全螢幕「放招影片」（點一下可略過），播完回到戰場打出紫色刀光','設置新增「放招影片」開關；一鍵爬塔、略過戰鬥時自動不播']},
  {v:'20261103e',d:'11/03',t:['劇本關的「一鍵上陣」會照本關規則排（人數上限、陣營、職業、指定武將），不再硬塞平常的 6 人','布陣畫面在劇本關上方顯示本關規則，像「五將同心」會寫「放 5 位任意武將決定站位，出征時都會變成周瑜」，並有「⚡ 依規則自動排」','出征確認頁：人數超過或不符規則時，旁邊直接出現「⚡ 依本關規則自動排」；武將不夠時會告訴你缺什麼']},
  {v:'20261103d',d:'11/03',t:['武將列表的「戰」縮小一點，不再擋到人臉','戰鬥中卡片的等級移到底部星數旁邊，不再擋臉','背包新增「符石」分頁：看得到所有虎符與寶石，點開可直接升級・合成；「道具」補上虎符碎片與精魄','背包新增「紀錄」分頁：試煉、掃蕩、爬塔、一鍵爬塔、信箱領到的東西都會記下來（最近 80 筆）']},
  {v:'20261103c',d:'11/03',t:['武將列表的「戰」放大、移到卡片右上角，改成綠底金框，會緩慢發光；「升級・換裝」等提示移到卡片下緣，不再擋住名字']},
@@ -4928,10 +4942,11 @@ async function artExport(){const K=Object.keys(UGC_TOP).filter(k=>!k.startsWith(
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},60000);
   box.querySelector('.bgpp').innerHTML=`<h3>📦 匯出完成</h3><p style="text-align:center;font-size:15px;line-height:1.6">共 ${ok} 張${bad?`（${bad} 張失敗）`:''}，約 ${(blob.size/1048576).toFixed(1)} MB。<br>檔名：${fn}<br>請存到「檔案」後上傳到 Google Drive。</p><div class="bgpb"><button class="g" data-x>關閉</button></div>`;box.onclick=e=>{if(e.target.closest('[data-x]')||e.target===box)box.remove()}}
  catch(e){P.textContent='匯出失敗：'+(e.message||e);box.onclick=()=>box.remove()}}
+function ultTog(){ULTON=!ULTON;try{localStorage.setItem('sgUltV',ULTON?'1':'0')}catch(e){}toast(ULTON?'放招影片：開啟（需「戰鬥動畫：完整」）':'放招影片：關閉');if(ULTON)ultPre()}
 function setPanel(){const d=document.createElement('div');d.className='bgp';const row=(k,n,v)=>`<button class="spr" data-s="${k}"><span>${n}</span><b>${v}</b></button>`;
- const draw=()=>{d.innerHTML=`<div class="bgpp spp"><h3>設置</h3>${row('snd','音效',MUTE?'關閉':'開啟')}${row('voc','語音',VMUTE?'關閉':'開啟')}${row('anim','戰鬥動畫',({full:'完整',short:'簡短',off:'關閉'})[ANIM])}${row('acc','雲端存檔',ME?'已登入':'未登入')}${(isAdm()||S.test?row('test','測試模式（管理員）',S.test?'開':'關'):'')}${isAdm()?row('artx','📦 匯出全部圖片（管理員）','下載 zip'):''}${row('wipe','清除存檔',CWIPE?'再按一次確認':'重置全部進度')}<p class="sub" style="text-align:center">墨戰三國　版本 ${CVER}</p><div class="bgpb"><button class="g" data-s="x">關閉</button></div></div>`};draw();
+ const draw=()=>{d.innerHTML=`<div class="bgpp spp"><h3>設置</h3>${row('snd','音效',MUTE?'關閉':'開啟')}${row('voc','語音',VMUTE?'關閉':'開啟')}${row('anim','戰鬥動畫',({full:'完整',short:'簡短',off:'關閉'})[ANIM])}${row('ultv','放招影片',ULTON?'開啟':'關閉')}${row('acc','雲端存檔',ME?'已登入':'未登入')}${(isAdm()||S.test?row('test','測試模式（管理員）',S.test?'開':'關'):'')}${isAdm()?row('artx','📦 匯出全部圖片（管理員）','下載 zip'):''}${row('wipe','清除存檔',CWIPE?'再按一次確認':'重置全部進度')}<p class="sub" style="text-align:center">墨戰三國　版本 ${CVER}</p><div class="bgpb"><button class="g" data-s="x">關閉</button></div></div>`};draw();
  d.onclick=e=>{const b=e.target.closest('[data-s]');if(e.target===d){d.remove();return}if(!b)return;const k=b.dataset.s;
-  if(k==='x'){d.remove();return}if(k==='artx'){d.remove();artExport();return}if(k==='snd')$('snd').click();else if(k==='voc'){VMUTE=!VMUTE;S.pref=S.pref||{};S.pref.vmute=VMUTE;saveS();try{speechSynthesis.cancel()}catch(e){}}else if(k==='anim')$('anim').click();else if(k==='test'){$('bTest').click();cityUpd()}else if(k==='acc'){d.remove();arenaOpen();return}
+  if(k==='x'){d.remove();return}if(k==='artx'){d.remove();artExport();return}if(k==='snd')$('snd').click();else if(k==='voc'){VMUTE=!VMUTE;S.pref=S.pref||{};S.pref.vmute=VMUTE;saveS();try{speechSynthesis.cancel()}catch(e){}}else if(k==='anim')$('anim').click();else if(k==='ultv')ultTog();else if(k==='test'){$('bTest').click();cityUpd()}else if(k==='acc'){d.remove();arenaOpen();return}
   else if(k==='wipe'){if(!CWIPE){CWIPE=1;setTimeout(()=>{CWIPE=0;if(d.isConnected)draw()},4000)}else{$('bWipe').click();$('bWipe').click();return}}draw()};document.body.appendChild(d)}
 function pcBind(){$('pcBody').onclick=async e=>{const b=e.target.closest('[data-p]');if(!b)return;const k=b.dataset.p;
  if(k==='x'){$('pcv').classList.remove('on');cityUpd();return}
