@@ -276,7 +276,7 @@ button.on{outline:2px solid var(--gold)}
 .card .fac{right:auto;left:2px;bottom:16px}
 .card .str{bottom:36px}
 .fx-imp{inset:10%;border-radius:50%;border:5px solid #fff;box-shadow:0 0 22px 6px #ffd24a,inset 0 0 18px #ffd24a;background:radial-gradient(circle,#fff8 0,transparent 55%)}
-#ultv{position:fixed;inset:0;z-index:99990;background:#000;animation:cIn .12s forwards}#ultv video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#ultv span{position:absolute;right:12px;top:calc(env(safe-area-inset-top,0px) + 12px);font-size:12px;color:#fffc;background:#0008;padding:4px 10px;border-radius:12px;z-index:1}#ultv.out{animation:cOut .2s forwards}body.auto #ultv{display:none!important}.s-line.s-lbs{height:16px;background:linear-gradient(90deg,#c040ff00,#e9a8ff,#fff);box-shadow:0 0 22px 8px #b040ffcc}
+#ultv{position:fixed;inset:0;z-index:99990;background:#000 center/cover no-repeat;animation:cIn .12s forwards}#ultv video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#ultv span{position:absolute;right:12px;top:calc(env(safe-area-inset-top,0px) + 12px);font-size:12px;color:#fffc;background:#0008;padding:4px 10px;border-radius:12px;z-index:1}#ultv.out{animation:cOut .2s forwards}body.auto #ultv{display:none!important}.s-line.s-lbs{height:16px;background:linear-gradient(90deg,#c040ff00,#e9a8ff,#fff);box-shadow:0 0 22px 8px #b040ffcc}
 #cine{position:fixed;inset:0;z-index:70;pointer-events:none;overflow:hidden;animation:cIn .12s forwards}
 @keyframes cIn{from{opacity:0}to{opacity:1}}
 #cine.out{animation:cOut .2s forwards}
@@ -2270,8 +2270,8 @@ async function act(u,mine,basic,o){o=o||{};const ec=mine?en:pl,es=mine?'e':'p',a
  if(has(u,'tf')&&u.ST.tf.s&&u.ST.tf.s.hp>0){const t=u.ST.tf.s;delSt(u,'tf');CUR=u;CSK=false;c.classList.add('act');LBL(u,'被嘲諷');await jump(c,cellOf(t),true,false,mine);await hit(u,t,TRC.basic,{fx:'fx-s',kind:'ba'});addRage(u,50);await sleep(200);c.style.transform='';c.classList.remove('act');return}
  const sil=has(u,'sl');if(sil)delSt(u,'sl');
  const useSk=!basic&&u.rage>=100&&!sil;CUR=u;CSK=useSk;c.classList.add('act');
- if(useSk&&BLOG)BLOG.ult=(BLOG.ult||[0,0]),BLOG.ult[mine?0:1]++;if(sil&&BLOG){BLOG.sil=BLOG.sil||[0,0];BLOG.sil[mine?0:1]++}if(useSk){u.rage-=100;upd(u,c);if(ANIM==='full'){if(!await ultVid(u,mine))await cine(u,mine)}else banner(`${u.n}・${u.sk}`);sfx(u.pat==='heal'?'heal':u.pat);heroSay(u);
-  if(sk(u).ult)await sk(u).ult(u,X);else await ultHit(u,X,{m:1.2});if(sk(u).afterUlt)await sk(u).afterUlt(u,X);for(const e of alive(ec))if(sk(e).foeUlt)sk(e).foeUlt(e,u);u.X.r.qnD=1}
+ if(useSk&&BLOG)BLOG.ult=(BLOG.ult||[0,0]),BLOG.ult[mine?0:1]++;if(sil&&BLOG){BLOG.sil=BLOG.sil||[0,0];BLOG.sil[mine?0:1]++}if(useSk){u.rage-=100;upd(u,c);ULTP=false;if(ANIM==='full'){ULTP=!!(await ultVid(u,mine));if(!ULTP)await cine(u,mine)}else banner(`${u.n}・${u.sk}`);sfx(u.pat==='heal'?'heal':u.pat);heroSay(u);
+  if(sk(u).ult)await sk(u).ult(u,X);else await ultHit(u,X,{m:1.2});ULTP=false;if(sk(u).afterUlt)await sk(u).afterUlt(u,X);for(const e of alive(ec))if(sk(e).foeUlt)sk(e).foeUlt(e,u);u.X.r.qnD=1}
  else{sfx('single');await basicAtk(u,X);if(!basic&&!o.extra)addRage(u,50)}
  c.classList.remove('act');upd(u,c);
  if(u.hp>0){if(has(u,'bz')){const s=u.ST.bz;if((s.c||0)<(s.v||1)){s.c=(s.c||0)+1;heal(s.s||u,u,atkOf(s.s||u)*.5*otK(s.s||u))}}
@@ -2850,15 +2850,22 @@ function fxFly(a,b,cls,html,dur){if(!a||!b||!SPX())return Promise.resolve();cons
  const an=d.animate([{transform:'translate(-50%,-50%) scale(.6)',opacity:0},{transform:`translate(calc(-50% + ${(q.x-p.x)/2}px),calc(-50% + ${(q.y-p.y)/2-40}px)) scale(1.2)`,opacity:1},{transform:`translate(calc(-50% + ${q.x-p.x}px),calc(-50% + ${q.y-p.y}px)) scale(.9)`,opacity:0}],{duration:(dur||600)/BSPD,easing:'ease-in-out'});return an.finished.then(()=>d.remove(),()=>d.remove())}
 const spw=ms=>SPX()?sleep(ms):Promise.resolve();
 /* 放招影片 */
-const ULTV={lubu:'fx/lubu_ult.mp4?v=2'},ULTC={};let ULTON=(()=>{try{return localStorage.getItem('sgUltV')!=='0'}catch(e){return true}})();
-function ultPre(){if(!ULTON)return;for(const k in ULTV){if(ULTC[k])continue;const v=document.createElement('video');v.preload='auto';v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');v.src=ULTV[k];try{v.load()}catch(e){}ULTC[k]=v}}
+const ULTV={lubu:'fx/lubu_ult.mp4?v=2'},ULTPO={lubu:'fx/lubu_ult.jpg?v=1'},ULTC={};let ULTP=false,ULTON=(()=>{try{return localStorage.getItem('sgUltV')!=='0'}catch(e){return true}})();
+function ultPre(ids){if(!ULTON)return;for(const k of (ids||Object.keys(ULTV))){if(!ULTV[k]||ULTC[k])continue;const v=document.createElement('video');v.preload='auto';v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');v.setAttribute('muted','');if(ULTPO[k])v.poster=ULTPO[k];v.src=ULTV[k];try{v.load()}catch(e){}ULTC[k]=v}}
+function ultPreB(){try{const ids=[...pl,...en].filter(u=>u&&ULTV[u.id]).map(u=>u.id);if(ids.length)ultPre(ids)}catch(e){}}
 setTimeout(ultPre,4000);
-let ULTBUSY=0;function ultVid(u,mine){const src=ULTV[u&&u.id];if(!src||ULTBUSY||!ULTON||SKIP||AUTOC||ANIM!=='full'||document.body.classList.contains('auto'))return Promise.resolve(false);
- ULTBUSY=1;return new Promise(res=>{ultPre();const v=ULTC[u.id];const d=document.createElement('div');d.id='ultv';d.innerHTML='<span>點一下略過</span>';d.insertBefore(v,d.firstChild);let done=0,tm=0;
-  const end=ok=>{if(done)return;done=1;ULTBUSY=0;clearTimeout(tm);v.onended=v.onerror=null;try{v.pause()}catch(e){}d.classList.add('out');setTimeout(()=>{d.remove();try{v.currentTime=0}catch(e){}},200);res(ok)};
-  v.onended=()=>end(true);v.onerror=()=>end(false);d.onclick=()=>end(true);tm=setTimeout(()=>end(true),14000);
+let ULTBUSY=0;function ultVid(u,mine){const id=u&&u.id,src=ULTV[id];if(!src||ULTBUSY||!ULTON||SKIP||AUTOC||ANIM!=='full'||document.body.classList.contains('auto'))return Promise.resolve(false);
+ ULTBUSY=1;return new Promise(res=>{ultPre([id]);const v=ULTC[id];const d=document.createElement('div');d.id='ultv';if(ULTPO[id])d.style.backgroundImage='url('+ULTPO[id]+')';d.innerHTML='<span>點一下略過</span>';d.insertBefore(v,d.firstChild);
+  let done=0,tm=0,wd=0,started=0,lastT=-1,lastMove=performance.now();const t0=performance.now();
+  const end=(ok,bad)=>{if(done)return;done=1;ULTBUSY=0;clearTimeout(tm);clearInterval(wd);v.onended=v.onerror=null;try{v.pause()}catch(e){}d.classList.add('out');setTimeout(()=>{d.remove();try{v.currentTime=0}catch(e){}},200);if(bad)delete ULTC[id];res(ok||started)};
+  v.onended=()=>end(true);v.onerror=()=>end(false,1);d.onclick=()=>end(started);
+  /* 卡住偵測：0.8 秒內沒開始動、或播到一半停住 0.9 秒，就跳過 */
+  wd=setInterval(()=>{const now=performance.now(),ct=v.currentTime||0;if(ct>lastT+0.02){lastT=ct;lastMove=now;if(ct>0.25)started=1}
+   if(!started&&now-t0>800)end(false,v.readyState<2);else if(started&&now-lastMove>900)end(true);
+   else if(v.duration&&isFinite(v.duration)&&now-t0>(v.duration/(v.playbackRate||1))*1000+1000)end(true)},150);
+  tm=setTimeout(()=>end(started),12000);
   try{v.currentTime=0}catch(e){}v.muted=!!MUTE;v.playbackRate=BSPD>=3?2:BSPD>=2?1.5:1;document.body.appendChild(d);
-  const p=v.play();if(p&&p.catch)p.catch(()=>{v.muted=true;v.play().catch(()=>end(false))})})}
+  const p=v.play();if(p&&p.catch)p.catch(()=>{if(done)return;v.muted=true;const q=v.play();if(q&&q.catch)q.catch(()=>end(false))})})}
 /* 各神將 */
 const SPA={
  guan:async(c,t)=>{fxAt(c,'s-dragon','🐉',900);await spw(320);fxAt(cellOf(t),'s-arc','',600);fxAt(cellOf(t),'s-crack','',700,0,10);await spw(200)},
@@ -2871,7 +2878,7 @@ const SPA={
  moon:t=>fxAt(cellOf(t),'s-moon','☾',900),
  huatuo:async(c,mine,al)=>{fxGrid(mine?'gp':'ge','s-herb','',1000);al.forEach(a=>fxAt(cellOf(a),'s-leaf','🌿🍃🌿',900));await spw(250)},
  revive:x=>fxAt(cellOf(x),'s-gold','✨',1000),
- lubu:async(mine,u)=>{const g=mine?'ge':'gp';fxDark(1100);if(u&&cellOf(u))fxLine(cellOf(u),$(g),'s-lbs',480);fxGrid(g,'s-rift','',900,-20);await spw(250);fxGrid(g,'s-hal','🔱',700);await spw(420);fxGrid(g,'s-wave','',700);const bd=$('board');bd.classList.remove('shake');void bd.offsetWidth;bd.classList.add('shake')},
+ lubu:async(mine,u)=>{const g=mine?'ge':'gp';if(ULTP){if(u&&cellOf(u))fxLine(cellOf(u),$(g),'s-lbs',480);await spw(240);fxGrid(g,'s-wave','',650);const b0=$('board');b0.classList.remove('shake');void b0.offsetWidth;b0.classList.add('shake');return}fxDark(1100);fxGrid(g,'s-rift','',900,-20);await spw(250);fxGrid(g,'s-hal','🔱',700);await spw(420);fxGrid(g,'s-wave','',700);const bd=$('board');bd.classList.remove('shake');void bd.offsetWidth;bd.classList.add('shake')},
  lubuRage:c=>fxAt(c,'s-wave','',700),
  zhangchunhua:async(c,t)=>{fxAt(cellOf(t),'s-cres','☽',600);await spw(150)},
  zhangjiao:async(mine,ec)=>{if(!SPX())return;const g=mine?'ge':'gp';fxDark(1300);fxGrid(g,'s-sky','☁️☁️☁️☁️',1300,-1*($(g).getBoundingClientRect().height*.4));await sleep(200);
@@ -4445,7 +4452,7 @@ $('anim').textContent=ANL[ANIM][0];
 async function battle(){
  SKIP=!!AUTOC;spdUI();
  au();busy=true;sel=-1;if(MODE!=='tower'){buildOpp();dayCheck();if(!S.test&&!OPP.fr&&!OPP.tr){S.d.pvp++;saveS()}if(!OPP.fr&&!OPP.arena&&!OPP.tr)dtAdd('pvp',1);if(OPP.arena)dtAdd('arena',1)};if(MODE==='tower'){try{scPre()}catch(e){}pl.forEach(u=>{if(u&&!u.bf){u.bf=1;u.rage=100;u.mhp=u.hp=Math.round(u.hp*1.25)}})};applySyn(pl);applySyn(en);
- battleInit();[...pl,...en].forEach(u=>{if(u)u.cs={d:0,h:0,t:0,c:0}});vReset();if(MODE==='tower'){pzStart();scPost()}document.body.classList.add('full','bt');render();layout();$('info').textContent='戰鬥開始！';
+ battleInit();ultPreB();[...pl,...en].forEach(u=>{if(u)u.cs={d:0,h:0,t:0,c:0}});vReset();if(MODE==='tower'){pzStart();scPost()}document.body.classList.add('full','bt');render();layout();$('info').textContent='戰鬥開始！';
  ROUND=0;FUQ=[];
  while(alive(pl).length&&alive(en).length&&ROUND<MAXR()){
   ROUND++;$('info').textContent=`${MODE==='tower'?`${TKN[TK]}第 ${FLOOR+1} 層・`:''}第 ${ROUND}/${MAXR()} 回合`;
@@ -4636,7 +4643,7 @@ function cityBind(){
  setInterval(()=>{if(document.body.classList.contains('city'))cityUpd()},3000);setInterval(()=>{if(ME&&!busy){profSync().then(frLoad)}},300000);
  document.addEventListener('click',e=>{if(document.body.classList.contains('city')&&e.target.closest('.ov'))setTimeout(()=>{if(document.body.classList.contains('city'))cityUpd()},50)},true)}
 function cityIcons(){const M={dt:'task',idle:'idle',friend:'friend',rank:'rank',home:'home',hero:'hero',bag:'bag',set:'set',shop:'shop',ver:'ver',ugh:'ugh'};document.querySelectorAll('#city [data-c]>i').forEach(i=>{const k=M[i.parentNode.dataset.c];if(k&&ICO[k]){i.innerHTML=ICO[k];i.classList.add('ii')}})}
-const CVER='20261209b';
+const CVER='20261209c';
 function cityInit(){$('cBlds').innerHTML=CITYB.filter(b=>!b.hide).map(b=>`<button class="ccir" id="cb_${b.k}" data-c="b_${b.k}"><i class="ccim"></i><span class="ctl">${b.n}</span></button>`).join('');{const c=$('city');if(c&&!c.querySelector('.pgdots')){const d=document.createElement('div');d.className='pgdots';d.innerHTML='<i class="on"></i><i></i>';c.appendChild(d)}}
  if(S.pref&&S.pref.cfold){document.body.classList.add('cfold');$('cFold').textContent='☰'}try{FAME=JSON.parse(localStorage.getItem('sgFame')||'null')}catch(e){}fameDraw();cityImgs();cityBind();{let n=0;const go=()=>{cityLayout();const so=document.querySelector('.csoc');if((so&&so.offsetHeight)||n++>30)$('cBlds').classList.add('rdy');else requestAnimationFrame(go)};go()}try{document.fonts.ready.then(()=>cityLayout())}catch(e){}
  let wasC=document.body.classList.contains('city');new MutationObserver(()=>{const c=document.body.classList.contains('city');if(c&&!wasC){const B=$('cBlds');B.classList.remove('rdy');requestAnimationFrame(()=>{cityLayout();requestAnimationFrame(()=>B.classList.add('rdy'))})}wasC=c}).observe(document.body,{attributes:true,attributeFilter:['class']});
@@ -4890,6 +4897,7 @@ function recBind(){$('rcBody').onchange=e=>{const t=e.target;if(t.dataset.tq){co
 
 /* ===================== 更新公告、新手指南、個人中心 ===================== */
 const CHANGES=[
+ {v:'20261209c',d:'12/09',t:['修正：放招影片有時黑屏或停在第一格；進戰鬥先下載影片，0.8 秒內沒開始播或中途卡住就自動跳過','呂布有播放招影片時，不再出現原本的三叉戟特效，影片播完直接打出紫色刀光和受擊']},
  {v:'20261209b',d:'12/09',t:['呂布放招影片重剪：加入握刀、踏地起跳、從天而降、刀氣炸飛敵軍等鏡頭，更細膩','所有武將放怒氣技能時，被打中的敵人會往後彈開、傾斜、閃紫紅光；被打死的會炸裂','放招影片可在「設置」關閉，點一下可略過']},
  {v:'20261209a',d:'12/09',t:['呂布換上新卡圖','呂布放大招時播放全螢幕「放招影片」（點一下可略過），播完回到戰場打出紫色刀光','設置新增「放招影片」開關；一鍵爬塔、略過戰鬥時自動不播']},
  {v:'20261103e',d:'11/03',t:['劇本關的「一鍵上陣」會照本關規則排（人數上限、陣營、職業、指定武將），不再硬塞平常的 6 人','布陣畫面在劇本關上方顯示本關規則，像「五將同心」會寫「放 5 位任意武將決定站位，出征時都會變成周瑜」，並有「⚡ 依規則自動排」','出征確認頁：人數超過或不符規則時，旁邊直接出現「⚡ 依本關規則自動排」；武將不夠時會告訴你缺什麼']},
