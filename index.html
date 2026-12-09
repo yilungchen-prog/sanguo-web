@@ -277,7 +277,8 @@ button.on{outline:2px solid var(--gold)}
 .card .str{bottom:36px}
 .fx-imp{inset:10%;border-radius:50%;border:5px solid #fff;box-shadow:0 0 22px 6px #ffd24a,inset 0 0 18px #ffd24a;background:radial-gradient(circle,#fff8 0,transparent 55%)}
 #asl{position:fixed;inset:0;z-index:100000;background:#120d08 radial-gradient(circle at 50% 40%,#3a2614,#120d08 70%);display:flex;align-items:center;justify-content:center;transition:opacity .3s}#asl.out{opacity:0}.aslb{width:78%;max-width:340px;text-align:center;color:#f3e6c8}.aslb b{display:block;font-size:30px;letter-spacing:6px;color:#f0c870;margin-bottom:18px}.aslb p{margin:0 0 10px;font-size:15px}.aslbar{height:12px;border-radius:8px;background:#0007;border:1px solid #c9a050;overflow:hidden}.aslbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#b07a2a,#f0c870);transition:width .2s}.aslb small{display:block;margin-top:8px;font-size:12px;color:#cdb98f}#asls{margin-top:22px;padding:8px 22px;border-radius:10px;border:1px solid #c9a050;background:#5a2a1a;color:#f3e6c8;font-size:14px}
-#ultv{position:fixed;inset:0;z-index:99990;background:#000 center/cover no-repeat;animation:cIn .12s forwards}#ultv video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#ultv span{position:absolute;right:12px;top:calc(env(safe-area-inset-top,0px) + 12px);font-size:12px;color:#fffc;background:#0008;padding:4px 10px;border-radius:12px;z-index:1}#ultv.out{animation:cOut .2s forwards}body.auto #ultv{display:none!important}.s-line.s-lbs{height:16px;background:linear-gradient(90deg,#c040ff00,#e9a8ff,#fff);box-shadow:0 0 22px 8px #b040ffcc}
+#board .ultdk{position:absolute;inset:0;z-index:49;pointer-events:none;background:radial-gradient(circle,#000a,#000e);opacity:0;transition:opacity .15s}#board .ultdk.on{opacity:1}.s-aura{width:calc(var(--w)*1.7);height:calc(var(--w)*1.7);border-radius:50%;background:radial-gradient(circle,#fff 0 7%,var(--uc,#b040ff) 24%,#0000 62%);box-shadow:0 0 44px 16px var(--uc,#b040ff);animation:saura var(--d,450ms) ease-out forwards}@keyframes saura{0%{opacity:0;transform:translate(-50%,-50%) scale(.2)}35%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1.5)}}.s-burst{width:var(--w);height:var(--w);border-radius:50%;background:radial-gradient(circle,#fff 0 6%,var(--uc,#b040ff) 22%,#0000 60%);box-shadow:0 0 60px 20px var(--uc,#b040ff);animation:saura var(--d,380ms) ease-out forwards}.s-sweep{width:calc(var(--w)*1.7);height:30px;background:linear-gradient(90deg,#0000,var(--uc,#b040ff),#fff,var(--uc,#b040ff),#0000);box-shadow:0 0 24px 8px var(--uc,#b040ff);border-radius:20px;animation:ssweep var(--d,600ms) ease-out forwards}@keyframes ssweep{0%{opacity:0;transform:translate(-110%,-50%) rotate(-22deg)}25%{opacity:1}100%{opacity:0;transform:translate(10%,-50%) rotate(-22deg)}}#ultv .uw{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}#ultv .uw i{position:absolute;left:-50%;width:200%;height:13%;background:linear-gradient(90deg,#0000,var(--uc,#b040ff),#fff,var(--uc,#b040ff),#0000);opacity:0;transform:rotate(-28deg) translateX(-100%)}#ultv.go .uw i{animation:uws .32s ease-out forwards}#ultv .uw i:nth-child(1){top:18%}#ultv .uw i:nth-child(2){top:44%;animation-delay:.05s!important}#ultv .uw i:nth-child(3){top:70%;animation-delay:.1s!important}@keyframes uws{0%{opacity:1;transform:rotate(-28deg) translateX(-100%)}70%{opacity:1}100%{opacity:0;transform:rotate(-28deg) translateX(60%)}}#ultv video{transition:opacity .08s}#ultv.wht{background:#fff!important}#ultv.wht video,#ultv.wht span{opacity:0!important}#ultv.out{animation:none!important;opacity:0;transition:opacity .25s}
+#ultv{position:fixed;inset:0;z-index:99990;background:#000 center/cover no-repeat}#ultv video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#ultv span{position:absolute;right:12px;top:calc(env(safe-area-inset-top,0px) + 12px);font-size:12px;color:#fffc;background:#0008;padding:4px 10px;border-radius:12px;z-index:1}#ultv.out{animation:cOut .2s forwards}body.auto #ultv{display:none!important}.s-line.s-lbs{height:16px;background:linear-gradient(90deg,#c040ff00,#e9a8ff,#fff);box-shadow:0 0 22px 8px #b040ffcc}
 #cine{position:fixed;inset:0;z-index:70;pointer-events:none;overflow:hidden;animation:cIn .12s forwards}
 @keyframes cIn{from{opacity:0}to{opacity:1}}
 #cine.out{animation:cOut .2s forwards}
@@ -2271,7 +2272,7 @@ async function act(u,mine,basic,o){o=o||{};const ec=mine?en:pl,es=mine?'e':'p',a
  if(has(u,'tf')&&u.ST.tf.s&&u.ST.tf.s.hp>0){const t=u.ST.tf.s;delSt(u,'tf');CUR=u;CSK=false;c.classList.add('act');LBL(u,'被嘲諷');await jump(c,cellOf(t),true,false,mine);await hit(u,t,TRC.basic,{fx:'fx-s',kind:'ba'});addRage(u,50);await sleep(200);c.style.transform='';c.classList.remove('act');return}
  const sil=has(u,'sl');if(sil)delSt(u,'sl');
  const useSk=!basic&&u.rage>=100&&!sil;CUR=u;CSK=useSk;c.classList.add('act');
- if(useSk&&BLOG)BLOG.ult=(BLOG.ult||[0,0]),BLOG.ult[mine?0:1]++;if(sil&&BLOG){BLOG.sil=BLOG.sil||[0,0];BLOG.sil[mine?0:1]++}if(useSk){u.rage-=100;upd(u,c);ULTP=false;if(ANIM==='full'){ULTP=!!(await ultVid(u,mine));if(!ULTP)await cine(u,mine)}else banner(`${u.n}・${u.sk}`);sfx(u.pat==='heal'?'heal':u.pat);heroSay(u);
+ if(useSk&&BLOG)BLOG.ult=(BLOG.ult||[0,0]),BLOG.ult[mine?0:1]++;if(sil&&BLOG){BLOG.sil=BLOG.sil||[0,0];BLOG.sil[mine?0:1]++}if(useSk){u.rage-=100;upd(u,c);ULTP=false;if(ANIM==='full'){ULTP=!!(await ultVid(u,mine));if(!ULTP)await cine(u,mine);else await ultExit(u,mine)}else banner(`${u.n}・${u.sk}`);sfx(u.pat==='heal'?'heal':u.pat);heroSay(u);
   if(sk(u).ult)await sk(u).ult(u,X);else await ultHit(u,X,{m:1.2});ULTP=false;if(sk(u).afterUlt)await sk(u).afterUlt(u,X);for(const e of alive(ec))if(sk(e).foeUlt)sk(e).foeUlt(e,u);u.X.r.qnD=1}
  else{sfx('single');await basicAtk(u,X);if(!basic&&!o.extra)addRage(u,50)}
  c.classList.remove('act');upd(u,c);
@@ -2875,22 +2876,37 @@ async function assetSync(){
 async function assetBlobUrl(p){try{if(!('caches' in window))return null;const m=await caches.match(ASK(p.split('?')[0]),{ignoreSearch:true});if(!m)return null;return URL.createObjectURL(await m.blob())}catch(e){return null}}
 setTimeout(assetSync,0);
 /* 放招影片 */
-const ULTV={lubu:'fx/lubu_ult.mp4?v=2'},ULTPO={lubu:'fx/lubu_ult.jpg?v=1'},ULTC={};let ULTP=false,ULTON=(()=>{try{return localStorage.getItem('sgUltV')!=='0'}catch(e){return true}})();
+const ULTV={lubu:'fx/lubu_ult.mp4?v=3'},ULTPO={lubu:'fx/lubu_ult.jpg?v=3'},ULTC={};let ULTP=false,ULTON=(()=>{try{return localStorage.getItem('sgUltV')!=='0'}catch(e){return true}})();
 function ultPre(ids){if(!ULTON)return;for(const k of (ids||Object.keys(ULTV))){if(!ULTV[k]||ULTC[k])continue;const v=document.createElement('video');v.preload='auto';v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');v.setAttribute('muted','');if(ULTPO[k])v.poster=ULTPO[k];ULTC[k]=v;v._p=assetBlobUrl(ULTV[k]).then(b=>{if(ULTC[k]!==v)return;if(b){v._blob=1;v.src=b}else v.src=ULTV[k];try{v.load()}catch(e){}})}}
 function ultPreB(){try{const ids=[...pl,...en].filter(u=>u&&ULTV[u.id]).map(u=>u.id);if(ids.length)ultPre(ids)}catch(e){}}
 setTimeout(ultPre,4000);
-let ULTBUSY=0;function ultVid(u,mine){const id=u&&u.id,src=ULTV[id];if(!src||ULTBUSY||!ULTON||SKIP||AUTOC||ANIM!=='full'||document.body.classList.contains('auto'))return Promise.resolve(false);
- ULTBUSY=1;ultPre([id]);const v0=ULTC[id];return Promise.race([v0._p||Promise.resolve(),new Promise(r=>setTimeout(r,3000))]).then(()=>new Promise(res=>{const v=ULTC[id];if(!v.src){ULTBUSY=0;res(false);return}const d=document.createElement('div');d.id='ultv';if(ULTPO[id])d.style.backgroundImage='url('+ULTPO[id]+')';d.innerHTML='<span>點一下略過</span>';d.insertBefore(v,d.firstChild);
-  let done=0,tm=0,wd=0,started=0,lastT=-1,lastMove=performance.now();const t0=performance.now();
-  const end=(ok,bad)=>{if(done)return;done=1;ULTBUSY=0;clearTimeout(tm);clearInterval(wd);v.onended=v.onerror=null;try{v.pause()}catch(e){}d.classList.add('out');setTimeout(()=>{d.remove();try{v.currentTime=0}catch(e){}},200);if(bad)delete ULTC[id];res(ok||started)};
+/* 放招標準（照異界三國）：進場約 0.7 秒 → 放招影片約 4 秒 → 退場約 1.2 秒，共約 6 秒 */
+const ULTCOL={lubu:'#b040ff'};
+function ultDim(on){const bd=$('board');if(!bd)return;let k=bd.querySelector('.ultdk');if(on){if(!k){k=document.createElement('div');k.className='ultdk';bd.appendChild(k)}void k.offsetWidth;k.classList.add('on')}else if(k){k.classList.remove('on');setTimeout(()=>{if(!k.classList.contains('on'))k.remove()},300)}}
+let ULTBUSY=0;async function ultVid(u,mine){const id=u&&u.id,src=ULTV[id];if(!src||ULTBUSY||!ULTON||SKIP||AUTOC||ANIM!=='full'||document.body.classList.contains('auto'))return false;
+ ULTBUSY=1;ultPre([id]);const v0=ULTC[id];await Promise.race([v0._p||Promise.resolve(),sleep(3000)]);const v=ULTC[id];if(!v||!v.src){ULTBUSY=0;return false}
+ const col=ULTCOL[id]||'#b040ff',S1=ms=>sleep(ms/(BSPD||1)),c=cellOf(u);const bd=$('board');if(bd)bd.style.setProperty('--uc',col);
+ /* 進場 0.7 秒：戰場變暗、怒氣字、身上爆紫氣、黑一下 */
+ ultDim(true);LBL(u,'怒氣','fx-a');await S1(200);if(c)fxAt(c,'s-aura','',450);await S1(400);
+ return await new Promise(res=>{const d=document.createElement('div');d.id='ultv';d.style.setProperty('--uc',col);d.innerHTML='<span>點一下略過</span><div class="uw"><i></i><i></i><i></i></div>';d.insertBefore(v,d.firstChild);v.style.opacity='0';
+  let done=0,tm=0,wd=0,started=0,lastT=-1,lastMove=performance.now(),t0=performance.now();
+  const end=(ok,bad)=>{if(done)return;done=1;ULTBUSY=0;clearTimeout(tm);clearInterval(wd);v.onended=v.onerror=v.onplaying=null;try{v.pause()}catch(e){}const fine=ok||started;
+   if(fine){d.classList.add('wht');setTimeout(()=>d.classList.add('out'),60)}else{d.classList.add('out');ultDim(false)}
+   setTimeout(()=>{d.remove();v.style.opacity='';try{v.currentTime=0}catch(e){}},330);if(bad)delete ULTC[id];setTimeout(()=>res(fine),fine?120:0)};
   v.onended=()=>end(true);v.onerror=()=>end(false,1);d.onclick=()=>end(started);
+  v.onplaying=()=>{v.style.opacity='1';d.classList.add('go')};
   /* 卡住偵測：0.8 秒內沒開始動、或播到一半停住 0.9 秒，就跳過 */
   wd=setInterval(()=>{const now=performance.now(),ct=v.currentTime||0;if(ct>lastT+0.02){lastT=ct;lastMove=now;if(ct>0.25)started=1}
-   if(!started&&now-t0>800)end(false,v.readyState<2);else if(started&&now-lastMove>900)end(true);
+   if(!started&&now-t0>900)end(false,v.readyState<2);else if(started&&now-lastMove>900)end(true);
    else if(v.duration&&isFinite(v.duration)&&now-t0>(v.duration/(v.playbackRate||1))*1000+1000)end(true)},150);
-  tm=setTimeout(()=>end(started),12000);
+  tm=setTimeout(()=>end(started),9000);
   try{v.currentTime=0}catch(e){}v.muted=!!MUTE;v.playbackRate=BSPD>=3?2:BSPD>=2?1.5:1;document.body.appendChild(d);
-  const p=v.play();if(p&&p.catch)p.catch(()=>{if(done)return;v.muted=true;const q=v.play();if(q&&q.catch)q.catch(()=>end(false))})}))}
+  setTimeout(()=>{if(done)return;const p=v.play();if(p&&p.catch)p.catch(()=>{if(done)return;v.muted=true;const q=v.play();if(q&&q.catch)q.catch(()=>end(false))})},100/(BSPD||1))})}
+/* 退場 1.2 秒：白光淡回暗的戰場 → 敵陣炸開 → 碎裂 → 刀光橫掃（接著扣血、彈開）→ 戰場恢復亮度 */
+async function ultExit(u,mine){const g=mine?'ge':'gp',c=cellOf(u),S1=ms=>spw(ms);
+ if(c)fxLine(c,$(g),'s-lbs',300);fxGrid(g,'s-burst','',380);const b0=$('board');if(b0){b0.classList.remove('shake');void b0.offsetWidth;b0.classList.add('shake')}
+ await S1(300);fxGrid(g,'s-shat','',300);await S1(100);fxGrid(g,'s-sweep','',600);
+ setTimeout(()=>ultDim(false),800/(BSPD||1))}
 /* 各神將 */
 const SPA={
  guan:async(c,t)=>{fxAt(c,'s-dragon','🐉',900);await spw(320);fxAt(cellOf(t),'s-arc','',600);fxAt(cellOf(t),'s-crack','',700,0,10);await spw(200)},
@@ -2903,7 +2919,7 @@ const SPA={
  moon:t=>fxAt(cellOf(t),'s-moon','☾',900),
  huatuo:async(c,mine,al)=>{fxGrid(mine?'gp':'ge','s-herb','',1000);al.forEach(a=>fxAt(cellOf(a),'s-leaf','🌿🍃🌿',900));await spw(250)},
  revive:x=>fxAt(cellOf(x),'s-gold','✨',1000),
- lubu:async(mine,u)=>{const g=mine?'ge':'gp';if(ULTP){if(u&&cellOf(u))fxLine(cellOf(u),$(g),'s-lbs',480);await spw(240);fxGrid(g,'s-wave','',650);const b0=$('board');b0.classList.remove('shake');void b0.offsetWidth;b0.classList.add('shake');return}fxDark(1100);fxGrid(g,'s-rift','',900,-20);await spw(250);fxGrid(g,'s-hal','🔱',700);await spw(420);fxGrid(g,'s-wave','',700);const bd=$('board');bd.classList.remove('shake');void bd.offsetWidth;bd.classList.add('shake')},
+ lubu:async(mine,u)=>{const g=mine?'ge':'gp';if(ULTP)return;fxDark(1100);fxGrid(g,'s-rift','',900,-20);await spw(250);fxGrid(g,'s-hal','🔱',700);await spw(420);fxGrid(g,'s-wave','',700);const bd=$('board');bd.classList.remove('shake');void bd.offsetWidth;bd.classList.add('shake')},
  lubuRage:c=>fxAt(c,'s-wave','',700),
  zhangchunhua:async(c,t)=>{fxAt(cellOf(t),'s-cres','☽',600);await spw(150)},
  zhangjiao:async(mine,ec)=>{if(!SPX())return;const g=mine?'ge':'gp';fxDark(1300);fxGrid(g,'s-sky','☁️☁️☁️☁️',1300,-1*($(g).getBoundingClientRect().height*.4));await sleep(200);
@@ -4668,7 +4684,7 @@ function cityBind(){
  setInterval(()=>{if(document.body.classList.contains('city'))cityUpd()},3000);setInterval(()=>{if(ME&&!busy){profSync().then(frLoad)}},300000);
  document.addEventListener('click',e=>{if(document.body.classList.contains('city')&&e.target.closest('.ov'))setTimeout(()=>{if(document.body.classList.contains('city'))cityUpd()},50)},true)}
 function cityIcons(){const M={dt:'task',idle:'idle',friend:'friend',rank:'rank',home:'home',hero:'hero',bag:'bag',set:'set',shop:'shop',ver:'ver',ugh:'ugh'};document.querySelectorAll('#city [data-c]>i').forEach(i=>{const k=M[i.parentNode.dataset.c];if(k&&ICO[k]){i.innerHTML=ICO[k];i.classList.add('ii')}})}
-const CVER='20261209d';
+const CVER='20261209e';
 function cityInit(){$('cBlds').innerHTML=CITYB.filter(b=>!b.hide).map(b=>`<button class="ccir" id="cb_${b.k}" data-c="b_${b.k}"><i class="ccim"></i><span class="ctl">${b.n}</span></button>`).join('');{const c=$('city');if(c&&!c.querySelector('.pgdots')){const d=document.createElement('div');d.className='pgdots';d.innerHTML='<i class="on"></i><i></i>';c.appendChild(d)}}
  if(S.pref&&S.pref.cfold){document.body.classList.add('cfold');$('cFold').textContent='☰'}try{FAME=JSON.parse(localStorage.getItem('sgFame')||'null')}catch(e){}fameDraw();cityImgs();cityBind();{let n=0;const go=()=>{cityLayout();const so=document.querySelector('.csoc');if((so&&so.offsetHeight)||n++>30)$('cBlds').classList.add('rdy');else requestAnimationFrame(go)};go()}try{document.fonts.ready.then(()=>cityLayout())}catch(e){}
  let wasC=document.body.classList.contains('city');new MutationObserver(()=>{const c=document.body.classList.contains('city');if(c&&!wasC){const B=$('cBlds');B.classList.remove('rdy');requestAnimationFrame(()=>{cityLayout();requestAnimationFrame(()=>B.classList.add('rdy'))})}wasC=c}).observe(document.body,{attributes:true,attributeFilter:['class']});
@@ -4922,6 +4938,7 @@ function recBind(){$('rcBody').onchange=e=>{const t=e.target;if(t.dataset.tq){co
 
 /* ===================== 更新公告、新手指南、個人中心 ===================== */
 const CHANGES=[
+ {v:'20261209e',d:'12/09',t:['放招照標準節奏重做（約 6 秒）：戰場變暗、呂布身上爆出紫氣 → 紫色斜線切進 4 秒放招影片 → 白光淡回戰場，敵陣炸開、刀光橫掃、扣血彈開 → 戰場恢復亮度','呂布放招影片精簡成 4 秒']},
  {v:'20261209d',d:'12/09',t:['打開遊戲時先下載全部圖片和放招影片存在手機裡（有進度條），之後打開不用再等；版本更新時只下載改過的檔案','放招影片改從手機裡播放，不會再因為網路慢被跳過']},
  {v:'20261209c',d:'12/09',t:['修正：放招影片有時黑屏或停在第一格；進戰鬥先下載影片，0.8 秒內沒開始播或中途卡住就自動跳過','呂布有播放招影片時，不再出現原本的三叉戟特效，影片播完直接打出紫色刀光和受擊']},
  {v:'20261209b',d:'12/09',t:['呂布放招影片重剪：加入握刀、踏地起跳、從天而降、刀氣炸飛敵軍等鏡頭，更細膩','所有武將放怒氣技能時，被打中的敵人會往後彈開、傾斜、閃紫紅光；被打死的會炸裂','放招影片可在「設置」關閉，點一下可略過']},
