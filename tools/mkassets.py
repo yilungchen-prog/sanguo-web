@@ -11,7 +11,7 @@ if m:
     files |= set(re.findall(r"'(art/[^']+)'", m.group(1)))
 for d in ('bea', 'city', 'fx'):
     for f in os.listdir(d):
-        if re.search(r'\.(jpg|jpeg|png|webp|mp4)$', f, re.I):
+        if re.search(r'\.(jpg|jpeg|png|webp|mp4|m4a)$', f, re.I):
             files.add(d + '/' + f)
 out = []
 for p in sorted(files):

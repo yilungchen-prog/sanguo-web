@@ -2864,8 +2864,8 @@ async function assetSync(){
  const want=new Set(list.map(x=>ASK(x.p)));try{for(const k of have)if(!want.has(k))c.delete(k)}catch(e){}
  const need=list.filter(x=>old[x.p]!==x.h||!have.has(ASK(x.p)));
  if(!need.length){fin();return}
- const tot=need.reduce((a,x)=>a+x.s,0);let got=0;
- const o=document.createElement('div');o.id='asl';o.innerHTML='<div class="aslb"><b>墨戰三國</b><p id="aslt">下載遊戲資源中…</p><div class="aslbar"><i id="aslp"></i></div><small id="asln"></small><button id="asls" style="visibility:hidden">先進遊戲</button></div>';document.body.appendChild(o);
+ const tot=need.reduce((a,x)=>a+x.s,0);let got=0;const big=tot>5*1048576;
+ const o=document.createElement('div');o.id='asl';if(!big)o.style.display='none';o.innerHTML='<div class="aslb"><b>墨戰三國</b><p id="aslt">下載遊戲資源中…</p><div class="aslbar"><i id="aslp"></i></div><small id="asln"></small><button id="asls" style="visibility:hidden">先進遊戲</button></div>';document.body.appendChild(o);
  const ui=()=>{const pc=Math.min(100,Math.round(got/tot*100));const e=document.getElementById('aslp');if(e)e.style.width=pc+'%';const t=document.getElementById('aslt');if(t)t.textContent='下載遊戲資源中 '+pc+'%';const n=document.getElementById('asln');if(n)n.textContent=(got/1048576).toFixed(1)+' / '+(tot/1048576).toFixed(1)+' MB（只有第一次和更新時需要）'};ui();
  let skip=false;setTimeout(()=>{const b=document.getElementById('asls');if(b){b.style.visibility='visible';b.onclick=()=>{skip=true;fin()}}},6000);
  const one=async x=>{for(let tr=0;tr<2;tr++){let part=0;try{const r=await fetch(x.p+'?h='+x.h,{cache:'no-store'});if(!r.ok)throw 0;let blob;
@@ -2884,26 +2884,32 @@ setTimeout(ultPre,4000);
 /* 放招標準（照異界三國）：進場約 0.7 秒 → 放招影片約 4 秒 → 退場約 1.2 秒，共約 6 秒 */
 const ULTCOL={lubu:'#b040ff'};
 function ultDim(on){const bd=$('board');if(!bd)return;let k=bd.querySelector('.ultdk');if(on){if(!k){k=document.createElement('div');k.className='ultdk';bd.appendChild(k)}void k.offsetWidth;k.classList.add('on')}else if(k){k.classList.remove('on');setTimeout(()=>{if(!k.classList.contains('on'))k.remove()},300)}}
+/* 放招音效：影片一律靜音播放（iPhone 才會放行），聲音另外用遊戲音效系統播 */
+const ULTAU={lubu:'fx/lubu_ult.m4a'},ULTA={},ULTAB={};
+function ultAudPrep(id){if(!ULTAU[id]||ULTA[id]||ULTAB[id])return;ULTAB[id]=(async()=>{try{let m=('caches' in window)?await caches.match(ASK(ULTAU[id]),{ignoreSearch:true}):null;const ab=m?await m.arrayBuffer():await (await fetch(ULTAU[id])).arrayBuffer();return ab}catch(e){return null}})()}
+async function ultAudGet(id){try{if(ULTA[id])return ULTA[id];ultAudPrep(id);const ab=await ULTAB[id];if(!ab)return null;au();if(!AC)return null;const buf=await new Promise((ok,no)=>{try{const r=AC.decodeAudioData(ab.slice(0),ok,no);if(r&&r.then)r.then(ok,no)}catch(e){no(e)}});ULTA[id]=buf;return buf}catch(e){return null}}
 let ULTBUSY=0;async function ultVid(u,mine){const id=u&&u.id,src=ULTV[id];if(!src||ULTBUSY||!ULTON||SKIP||AUTOC||ANIM!=='full'||document.body.classList.contains('auto'))return false;
- ULTBUSY=1;ultPre([id]);const v0=ULTC[id];await Promise.race([v0._p||Promise.resolve(),sleep(3000)]);const v=ULTC[id];if(!v||!v.src){ULTBUSY=0;return false}
- const col=ULTCOL[id]||'#b040ff',S1=ms=>sleep(ms/(BSPD||1)),c=cellOf(u);const bd=$('board');if(bd)bd.style.setProperty('--uc',col);
+ ULTBUSY=1;ultPre([id]);ultAudPrep(id);const v0=ULTC[id];await Promise.race([v0._p||Promise.resolve(),sleep(3000)]);const v=ULTC[id];if(!v||!v.src){ULTBUSY=0;return false}
+ const col=ULTCOL[id]||'#b040ff',c=cellOf(u);const bd=$('board');if(bd)bd.style.setProperty('--uc',col);const audP=MUTE?Promise.resolve(null):ultAudGet(id);
  /* 進場 0.7 秒：卡圖特寫快速滑進（卡圖＋名字＋招式名）→ 紫色斜線切進影片 */
  const art=(typeof heroBgOf==='function'&&heroBgOf(id))||'';
  return await new Promise(res=>{const d=document.createElement('div');d.id='ultv';d.style.setProperty('--uc',col);d.style.setProperty('--sp',(1/(BSPD||1)).toFixed(3));d.classList.add(mine?'me':'en');
   d.innerHTML=`<div class="ucd"><div class="ucc" style="background-image:url('${art}')"></div><div class="ucn"><b>${u.n}</b><em>${u.sk||''}</em></div></div><span>點一下略過</span><div class="uw"><i></i><i></i><i></i></div>`;d.insertBefore(v,d.firstChild);v.style.opacity='0';sfx('crit');
-  let done=0,tm=0,wd=0,started=0,lastT=-1,lastMove=performance.now(),t0=performance.now();
-  const end=(ok,bad)=>{if(done)return;done=1;ULTBUSY=0;clearTimeout(tm);clearInterval(wd);v.onended=v.onerror=v.onplaying=null;try{v.pause()}catch(e){}const fine=ok||started;
-   if(fine){ultDim(true);d.classList.add('wht');setTimeout(()=>d.classList.add('out'),60)}else{d.classList.add('out')}
-   setTimeout(()=>{d.remove();v.style.opacity='';try{v.currentTime=0}catch(e){}},330);if(bad)delete ULTC[id];setTimeout(()=>res(fine),fine?120:0)};
-  v.onended=()=>end(true);v.onerror=()=>end(false,1);d.onclick=()=>end(started);
+  let done=0,tm=0,wd=0,started=0,lastT=-1,lastMove=performance.now(),t0=performance.now(),asrc=null,why='';
+  const end=(ok,bad)=>{if(done)return;done=1;ULTBUSY=0;clearTimeout(tm);clearInterval(wd);v.onended=v.onerror=v.onplaying=null;try{v.pause()}catch(e){}try{if(asrc)asrc.stop()}catch(e){}const fine=ok||started;
+   ultDim(true);if(fine){d.classList.add('wht');setTimeout(()=>d.classList.add('out'),60)}else{d.classList.add('out');if(why)toast('放招影片跳過：'+why)}
+   setTimeout(()=>{d.remove();v.style.opacity='';try{v.currentTime=0}catch(e){}},330);if(bad)delete ULTC[id];setTimeout(()=>res(fine?true:'fail'),fine?120:0)};
+  v.onended=()=>end(true);v.onerror=()=>{why='影片錯誤 '+(v.error?v.error.code:'?');end(false,1)};d.onclick=()=>end(true);
   v.onplaying=()=>{v.style.opacity='1';d.classList.add('vid')};setTimeout(()=>{if(!done)d.classList.add('go')},500/(BSPD||1));
-  /* 卡住偵測：0.8 秒內沒開始動、或播到一半停住 0.9 秒，就跳過 */
+  /* 卡住偵測：2 秒內沒開始動、或播到一半停住 1.2 秒，就跳過 */
   wd=setInterval(()=>{const now=performance.now(),ct=v.currentTime||0;if(ct>lastT+0.02){lastT=ct;lastMove=now;if(ct>0.25)started=1}
-   if(!started&&now-t0>900)end(false,v.readyState<2);else if(started&&now-lastMove>900)end(true);
+   if(!started&&now-t0>2000){why='沒有開始播放（狀態 '+v.readyState+'，時間 '+ct.toFixed(2)+'）';end(false,v.readyState<2)}else if(started&&now-lastMove>1200)end(true);
    else if(v.duration&&isFinite(v.duration)&&now-t0>(v.duration/(v.playbackRate||1))*1000+1000)end(true)},150);
-  tm=setTimeout(()=>end(started),9000);
-  try{v.currentTime=0}catch(e){}v.muted=!!MUTE;v.playbackRate=BSPD>=3?2:BSPD>=2?1.5:1;document.body.appendChild(d);
-  setTimeout(()=>{if(done)return;t0=performance.now();lastMove=t0;const p=v.play();if(p&&p.catch)p.catch(()=>{if(done)return;v.muted=true;const q=v.play();if(q&&q.catch)q.catch(()=>end(false))})},600/(BSPD||1))})}
+  tm=setTimeout(()=>end(started),10000);
+  try{v.currentTime=0}catch(e){}v.muted=true;v.defaultMuted=true;v.setAttribute('muted','');v.playbackRate=BSPD>=3?2:BSPD>=2?1.5:1;document.body.appendChild(d);
+  setTimeout(()=>{if(done)return;t0=performance.now();lastMove=t0;const p=v.play();
+   audP.then(buf=>{if(done||!buf||MUTE||!AC)return;try{asrc=AC.createBufferSource();asrc.buffer=buf;asrc.playbackRate.value=v.playbackRate||1;const gn=AC.createGain();gn.gain.value=.9;asrc.connect(gn);gn.connect(AC.destination);asrc.start(0,Math.max(0,v.currentTime||0))}catch(e){}});
+   if(p&&p.catch)p.catch(e=>{if(done)return;why='系統擋住播放（'+(e&&e.name||'?')+'）';end(false)})},600/(BSPD||1))})}
 /* 退場 1.2 秒：白光淡回暗的戰場 → 敵陣炸開 → 碎裂 → 刀光橫掃（接著扣血、彈開）→ 戰場恢復亮度 */
 async function ultExit(u,mine){const g=mine?'ge':'gp',c=cellOf(u),S1=ms=>spw(ms);
  await S1(200);if(c){c.style.setProperty('--ly',mine?-1:1);c.classList.remove('ulg');void c.offsetWidth;c.classList.add('ulg');fxAt(c,'s-aura','',380);setTimeout(()=>c.classList.remove('ulg'),420/(BSPD||1))}await S1(250);
@@ -4687,13 +4693,13 @@ function cityBind(){
  setInterval(()=>{if(document.body.classList.contains('city'))cityUpd()},3000);setInterval(()=>{if(ME&&!busy){profSync().then(frLoad)}},300000);
  document.addEventListener('click',e=>{if(document.body.classList.contains('city')&&e.target.closest('.ov'))setTimeout(()=>{if(document.body.classList.contains('city'))cityUpd()},50)},true)}
 function cityIcons(){const M={dt:'task',idle:'idle',friend:'friend',rank:'rank',home:'home',hero:'hero',bag:'bag',set:'set',shop:'shop',ver:'ver',ugh:'ugh'};document.querySelectorAll('#city [data-c]>i').forEach(i=>{const k=M[i.parentNode.dataset.c];if(k&&ICO[k]){i.innerHTML=ICO[k];i.classList.add('ii')}})}
-const CVER='20261209f';
+const CVER='20261209g';
 function cityInit(){$('cBlds').innerHTML=CITYB.filter(b=>!b.hide).map(b=>`<button class="ccir" id="cb_${b.k}" data-c="b_${b.k}"><i class="ccim"></i><span class="ctl">${b.n}</span></button>`).join('');{const c=$('city');if(c&&!c.querySelector('.pgdots')){const d=document.createElement('div');d.className='pgdots';d.innerHTML='<i class="on"></i><i></i>';c.appendChild(d)}}
  if(S.pref&&S.pref.cfold){document.body.classList.add('cfold');$('cFold').textContent='☰'}try{FAME=JSON.parse(localStorage.getItem('sgFame')||'null')}catch(e){}fameDraw();cityImgs();cityBind();{let n=0;const go=()=>{cityLayout();const so=document.querySelector('.csoc');if((so&&so.offsetHeight)||n++>30)$('cBlds').classList.add('rdy');else requestAnimationFrame(go)};go()}try{document.fonts.ready.then(()=>cityLayout())}catch(e){}
  let wasC=document.body.classList.contains('city');new MutationObserver(()=>{const c=document.body.classList.contains('city');if(c&&!wasC){const B=$('cBlds');B.classList.remove('rdy');requestAnimationFrame(()=>{cityLayout();requestAnimationFrame(()=>B.classList.add('rdy'))})}wasC=c}).observe(document.body,{attributes:true,attributeFilter:['class']});
  if(window.visualViewport)visualViewport.addEventListener('resize',()=>{if(document.body.classList.contains('city'))cityLayout()})}
 /* 自動檢查新版本 */
-let NVSHOWN=false;async function nvCheck(){if(NVSHOWN||location.protocol==='file:')return;try{const r=await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const CVER='([^']+)'/);if(m&&m[1]!==CVER){NVSHOWN=true;const d=document.createElement('button');d.id='nvBar';d.innerHTML=`🆕 有新版本 ${m[1]}　<b>點此更新</b>`;d.onclick=()=>{location.replace(location.pathname+'?v='+m[1])};document.body.appendChild(d)}}catch(e){}}
+let NVSHOWN=false;async function nvCheck(){if(NVSHOWN||location.protocol==='file:')return;try{const r=await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const CVER='([^']+)'/);if(m&&m[1]!==CVER){if(busy||document.body.classList.contains('bt')||ULTBUSY){setTimeout(nvCheck,5000);return}NVSHOWN=true;location.replace(location.pathname+'?v='+m[1]);return;const d=document.createElement('button');d.id='nvBar';d.innerHTML=`🆕 有新版本 ${m[1]}　<b>點此更新</b>`;d.onclick=()=>{location.replace(location.pathname+'?v='+m[1])};document.body.appendChild(d)}}catch(e){}}
 setTimeout(nvCheck,4000);setInterval(nvCheck,10*60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)nvCheck()});
 function cityLayout(){const C=$('city');if(!C||!C.offsetHeight)return;const R=C.getBoundingClientRect(),q=sel=>{const e=C.querySelector(sel);return e&&e.offsetHeight?e.getBoundingClientRect():null};
  {const cr=q('.cres'),fm=C.querySelector('.cfame');if(fm&&cr)fm.style.setProperty('--fmt',(cr.bottom-R.top+6)+'px')}const tp=Math.max(...[q('.ctop'),q('.cres'),q('.cfame')].filter(Boolean).map(r=>r.bottom-R.top),90)+8,so=q('.csoc'),bt=(so&&so.offsetHeight?so.top-R.top:R.height-(document.body.classList.contains('cfold')?160:230))-6,clE=document.body.classList.contains('cfold')?null:C.querySelector('.cl'),fold=document.body.classList.contains('cfold'),mg=Math.max(14,(clE&&clE.offsetWidth?clE.offsetLeft+clE.offsetWidth:0)+12),lf=mg,rt=R.width-14;
@@ -4941,6 +4947,7 @@ function recBind(){$('rcBody').onchange=e=>{const t=e.target;if(t.dataset.tq){co
 
 /* ===================== 更新公告、新手指南、個人中心 ===================== */
 const CHANGES=[
+ {v:'20261209g',d:'12/09',t:['修正：iPhone 上放招影片只播一格就停；影片改成靜音播放，聲音另外播','放招影片若真的播不出來，直接回戰場打出刀光，不再重播卡圖和三叉戟','版本更新改成全自動：偵測到新版就直接更新（戰鬥中會等打完），不再跳通知和說明；更新紀錄在個人中心查看','只有大的更新（超過 5MB）才顯示下載進度條']},
  {v:'20261209f',d:'12/09',t:['放招進場改成呂布卡圖特寫快速滑進（0.7 秒），再用紫色斜線切進放招影片','放招影片恢復全部 12 個鏡頭，整支加速成 4 秒','退場先回到呂布本人（卡片亮起、往前一撲），再把刀光打向敵陣、扣血']},
  {v:'20261209e',d:'12/09',t:['放招照標準節奏重做（約 6 秒）：戰場變暗、呂布身上爆出紫氣 → 紫色斜線切進 4 秒放招影片 → 白光淡回戰場，敵陣炸開、刀光橫掃、扣血彈開 → 戰場恢復亮度','呂布放招影片精簡成 4 秒']},
  {v:'20261209d',d:'12/09',t:['打開遊戲時先下載全部圖片和放招影片存在手機裡（有進度條），之後打開不用再等；版本更新時只下載改過的檔案','放招影片改從手機裡播放，不會再因為網路慢被跳過']},
@@ -4954,7 +4961,7 @@ const CHANGES=[
  {v:'20261103a',d:'11/03',t:['修正：積分招募、新手選將的武將卡片消失（和試煉群峰的名牌樣式撞名）']},
 ];
 const verSeen=()=>{try{return localStorage.getItem('sgSeenVer')||''}catch(e){return ''}},verMark=()=>{try{localStorage.setItem('sgSeenVer',CVER)}catch(e){}};
-function verCheck(){const seen=verSeen();if(seen===CVER)return;if(!seen&&!S.lord.n){verMark();return}const i=CHANGES.findIndex(c=>c.v===seen);const L=(i<0?CHANGES.slice(0,1):CHANGES.slice(0,i)).slice(0,3);if(!L.length){verMark();return}verShow(L,true)}
+function verCheck(){verMark();return;const seen=verSeen();if(seen===CVER)return;if(!seen&&!S.lord.n){verMark();return}const i=CHANGES.findIndex(c=>c.v===seen);const L=(i<0?CHANGES.slice(0,1):CHANGES.slice(0,i)).slice(0,3);if(!L.length){verMark();return}verShow(L,true)}
 function verShow(L,isNew){const d=document.createElement('div');d.className='bgp vmod';d.innerHTML=`<div class="bgpp vpp"><div class="vh">${isNew?'版本更新':'更新紀錄'}</div><div class="vl">${pager(L.map(c=>`<div class="vc"><b>墨戰三國 v${c.v}</b><small>${c.d}</small><ul>${c.t.map(x=>`<li>${x}</li>`).join('')}</ul></div>`),'vpg')}</div>
  <div class="bgpb">${isNew?'<button class="g" data-v="all">更新紀錄</button>':''}<button data-v="x">知道了</button></div></div>`;
  d.onclick=e=>{const b=e.target.closest('[data-v]');if(e.target!==d&&!b)return;verMark();d.remove();if(b&&b.dataset.v==='all')verShow(CHANGES,false)};document.body.appendChild(d)}
