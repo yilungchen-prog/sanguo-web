@@ -412,7 +412,7 @@ body:not(.full) .synb{white-space:normal;overflow:visible;line-height:1.45}body:
 .hvbg{position:absolute;inset:0;background:center 30%/cover no-repeat;transition:filter .3s}.hv.lock .hvbg{filter:grayscale(.7) brightness(.55)}
 .hvbg.inr{animation:hvinr .35s ease}.hvbg.inl{animation:hvinl .35s ease}@keyframes hvinr{from{transform:translateX(30%);opacity:0}}@keyframes hvinl{from{transform:translateX(-30%);opacity:0}}
 .hvsh{position:absolute;inset:0;background:linear-gradient(#000b,#0000 16%,#0000 58%,#000a 74%,#000e);pointer-events:none}
-.hv.view>*:not(.hvbg){opacity:0;pointer-events:none;transition:opacity .25s}.hv.view .hvbg{filter:none}
+.hv.view>*:not(.hvbg){opacity:0;pointer-events:none;transition:opacity .25s}.hv.view .hvbg{filter:none}.hv.view>.hvsave{opacity:1;pointer-events:auto}.hvsave{position:absolute;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);z-index:20;padding:12px 22px;border-radius:26px;border:2px solid #e8c770;background:linear-gradient(#7a3a20,#4a1c10);color:#fff3d6;font-size:18px;font-weight:700;letter-spacing:2px;box-shadow:0 4px 14px #000a}
 /* 左上「武將」書法標題 */
 .hvtt{position:absolute;left:-10px;top:calc(env(safe-area-inset-top,0px) - 6px);width:170px;height:96px;display:flex;align-items:center;justify-content:center;font:900 40px var(--cal);letter-spacing:2px;color:#111;text-shadow:0 0 1px #fff,0 0 6px #fff8;
  background:radial-gradient(ellipse 60% 50% at 45% 55%,#f3e8cf 0 60%,#f3e8cf00 72%),radial-gradient(ellipse 75% 62% at 40% 55%,#1d3a36 0 62%,#1d3a3600 75%);padding-top:4px}
@@ -3414,7 +3414,7 @@ function renderHero(){const h=H.find(x=>x.id===HM),lv=LV(h.id),o=S.lv[h.id]||{l:
   <div class="hvl">${its.length?pager(chunk(its.map(i=>`<button class="hvi${i.e===h.id?' on':''}" data-a="eqi" data-u="${i.u}"><b style="color:${TIERS[i.t].c}">${TIERS[i.t].n}・${INAME[i.s][i.t]}</b><span>Lv${i.l}　+${pct(ibonus(i))}</span><small>${i.e===h.id?'裝備中':i.e?'｜'+hname(i.e)+' 使用中':'未使用'}</small></button>`),6).map(c=>`<div class="hvl">${c.join('')}</div>`),'','hvpk'+HPK):'<div class="sub">背包沒有這類裝備，可到商城購買或挑戰裝備塔。</div>'}</div></div></div>`}
  const bub=HSK>=0&&sks[HSK]?`<div class="hvb" data-a="skx"><b>${sks[HSK].l}・${sks[HSK].n}</b> <small>Lv.${sks[HSK].lv}/${sks[HSK].mx}</small><br>${sks[HSK].d}</div>`:'';
  $('heroBody').innerHTML=`<div class="hv${HVIEW?' view':''}${own?'':' lock'}${HTAB==='fs'&&own?' fsm':''}" style="--fc:${FC[h.f]};--rc:${r.c}">
- <div class="hvbg" style="background-image:url(${heroBgOf(h.id)})" data-a="${HVIEW?'view':''}"></div><div class="hvsh"></div>
+ <div class="hvbg" style="background-image:url(${heroBgOf(h.id)})" data-a="${HVIEW?'view':''}"></div><div class="hvsh"></div>${HVIEW?`<button class="hvsave" data-a="save">💾 存圖</button>`:''}
  <button class="xb hvxb" data-a="x">←</button><b class="hvtt">武將</b><span class="hvres">${res}</span>
  <div class="hvname"><div class="hvn">${h.n}</div><div class="hvq"><span style="background:${r.c}">${r.n}</span><b>資質 ${h.q}</b></div><div class="hvtags"><span style="background:${FC[h.f]}">${h.f}</span><span>${JB[h.job].ic}${h.job}</span><span class="st">★${st}</span>${brk?`<span>突破 ${brk}</span>`:''}</div></div>
  <div class="hvl1"><button data-a="tab" data-t="rst" ${own?'':'disabled'}><b>♻️</b><span>重生</span></button><button data-a="view"><b>👁</b><span>觀賞</span></button><button data-a="tab" data-t="det"><b>🔍</b><span>詳情</span></button><button data-a="ugc"${ugcIsNew('hero',h.id)?' data-dot':''}><b>🎨</b><span>圖鑑</span>${ugcIsNew('hero',h.id)?'<i class="dot"></i>':''}</button>${own?`<button data-a="dep"><b>${dep?'⬇️':'⚔️'}</b><span>${dep?'卸下':'上陣'}</span></button>`:''}</div>
@@ -3425,10 +3425,18 @@ function renderHero(){const h=H.find(x=>x.id===HM),lv=LV(h.id),o=S.lv[h.id]||{l:
  <button class="hvbig" data-a="big" data-k="${big[2]}">${big[1]}</button>
  <div class="hvtabs">${tab('lv','⬆','培養',canLv(h.id),!own)}${tab('adv','★','進階',canAdv(h.id),!own)}${tab('eq','🛡','裝備',(!inHJ(h.id)&&eqBetter(h.id)),!own)}${tab('fs','🐯','符石',own&&fsDot(h.id),!own)}${tab('sk','📜','技能',0,0)}${tab('bd','🤝','羈絆',0,0)}</div>${HTAB==='fs'&&own?fsView(h.id):''}
  <div class="hvs${HTAB&&HTAB!=='fs'?' on':''}"><button class="hvsx" data-a="tabx">▾</button><div class="hvsc">${sheet}</div></div>${pk}</div>`}
+/* 觀賞模式「存圖」：匯出這位武將目前使用的插圖原圖（不加任何資訊），一次一張 */
+let HVF=null;
+function hvName(id){const h=H.find(x=>x.id===id);const d=new Date(),p=n=>String(n).padStart(2,'0');return (h?h.n:id)+'_'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())}
+function hvPrep(id){const url=heroBgOf(id);if(!url)return;const me={id,url,p:null,f:null};HVF=me;me.p=(async()=>{try{const b=await (await fetch(url)).blob();const ext=(b.type.split('/')[1]||'jpg').replace('jpeg','jpg');me.f=new File([b],hvName(id)+'.'+ext,{type:b.type||'image/jpeg'})}catch(e){}return me.f})()}
+async function hvSave(id){if(!HVF||HVF.id!==id||HVF.url!==heroBgOf(id))hvPrep(id);const f=HVF.f||await HVF.p;if(!f){toast('圖片讀取失敗，請稍後再試');return}
+ try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e&&e.name==='AbortError')return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},60000);toast('已下載：'+f.name)}
 let HADV='star';
 $('heroBody').onclick=e=>{const a=e.target.closest('[data-a]');if(!a)return;const k=a.dataset.a;if(k==='getpill'){askBox('🔮 取得經驗丹','經驗塔每層都會掉經驗丹，掛機收益與商城也能取得。',[['去經驗塔',()=>{$('hero').classList.remove('on');$('heroes').classList.remove('on');TWK='exp';hubOpen()},'actgo'],['去商城',()=>{$('hero').classList.remove('on');$('heroes').classList.remove('on');$('mShop').click()},'g'],['取消',()=>{},'g']]);return}if(k==='advt'){HADV=a.dataset.k;renderHero();return}
  if(k==='x'){$('hero').classList.remove('on');render();return}
- if(k==='view'){HVIEW=!HVIEW;HTAB=null;HSK=-1;renderHero();return}
+ if(k==='view'){HVIEW=!HVIEW;HTAB=null;HSK=-1;renderHero();if(HVIEW)hvPrep(HM);return}
+ if(k==='save'){hvSave(HM);return}
  if(k==='tab'){HTAB=HTAB===a.dataset.t?null:a.dataset.t;HSK=-1;renderHero();return}
  if(k==='tabx'){HTAB=null;renderHero();return}
  if(k==='sk'){const i=+a.dataset.i;HSK=HSK===i?-1:i;renderHero();return}
@@ -4693,7 +4701,7 @@ function cityBind(){
  setInterval(()=>{if(document.body.classList.contains('city'))cityUpd()},3000);setInterval(()=>{if(ME&&!busy){profSync().then(frLoad)}},300000);
  document.addEventListener('click',e=>{if(document.body.classList.contains('city')&&e.target.closest('.ov'))setTimeout(()=>{if(document.body.classList.contains('city'))cityUpd()},50)},true)}
 function cityIcons(){const M={dt:'task',idle:'idle',friend:'friend',rank:'rank',home:'home',hero:'hero',bag:'bag',set:'set',shop:'shop',ver:'ver',ugh:'ugh'};document.querySelectorAll('#city [data-c]>i').forEach(i=>{const k=M[i.parentNode.dataset.c];if(k&&ICO[k]){i.innerHTML=ICO[k];i.classList.add('ii')}})}
-const CVER='20261209g';
+const CVER='20261211a';
 function cityInit(){$('cBlds').innerHTML=CITYB.filter(b=>!b.hide).map(b=>`<button class="ccir" id="cb_${b.k}" data-c="b_${b.k}"><i class="ccim"></i><span class="ctl">${b.n}</span></button>`).join('');{const c=$('city');if(c&&!c.querySelector('.pgdots')){const d=document.createElement('div');d.className='pgdots';d.innerHTML='<i class="on"></i><i></i>';c.appendChild(d)}}
  if(S.pref&&S.pref.cfold){document.body.classList.add('cfold');$('cFold').textContent='☰'}try{FAME=JSON.parse(localStorage.getItem('sgFame')||'null')}catch(e){}fameDraw();cityImgs();cityBind();{let n=0;const go=()=>{cityLayout();const so=document.querySelector('.csoc');if((so&&so.offsetHeight)||n++>30)$('cBlds').classList.add('rdy');else requestAnimationFrame(go)};go()}try{document.fonts.ready.then(()=>cityLayout())}catch(e){}
  let wasC=document.body.classList.contains('city');new MutationObserver(()=>{const c=document.body.classList.contains('city');if(c&&!wasC){const B=$('cBlds');B.classList.remove('rdy');requestAnimationFrame(()=>{cityLayout();requestAnimationFrame(()=>B.classList.add('rdy'))})}wasC=c}).observe(document.body,{attributes:true,attributeFilter:['class']});
@@ -4947,6 +4955,7 @@ function recBind(){$('rcBody').onchange=e=>{const t=e.target;if(t.dataset.tq){co
 
 /* ===================== 更新公告、新手指南、個人中心 ===================== */
 const CHANGES=[
+ {v:'20261211a',d:'12/11',t:['武將畫面「👁 觀賞」新增右下角「💾 存圖」：可把這位武將的插圖原圖存到相簿或分享給朋友（一次一張，不含任何文字）']},
  {v:'20261209g',d:'12/09',t:['修正：iPhone 上放招影片只播一格就停；影片改成靜音播放，聲音另外播','放招影片若真的播不出來，直接回戰場打出刀光，不再重播卡圖和三叉戟','版本更新改成全自動：偵測到新版就直接更新（戰鬥中會等打完），不再跳通知和說明；更新紀錄在個人中心查看','只有大的更新（超過 5MB）才顯示下載進度條']},
  {v:'20261209f',d:'12/09',t:['放招進場改成呂布卡圖特寫快速滑進（0.7 秒），再用紫色斜線切進放招影片','放招影片恢復全部 12 個鏡頭，整支加速成 4 秒','退場先回到呂布本人（卡片亮起、往前一撲），再把刀光打向敵陣、扣血']},
  {v:'20261209e',d:'12/09',t:['放招照標準節奏重做（約 6 秒）：戰場變暗、呂布身上爆出紫氣 → 紫色斜線切進 4 秒放招影片 → 白光淡回戰場，敵陣炸開、刀光橫掃、扣血彈開 → 戰場恢復亮度','呂布放招影片精簡成 4 秒']},
